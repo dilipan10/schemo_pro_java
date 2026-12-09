@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Scheme management')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="flex-grow-1 section-pad">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h3 class="mb-1">Scheme management</h3>
+                <p class="text-muted mb-0" th:text="'Signed in as ' + ${adminEmail}">admin</p>
+            </div>
+            <a class="btn btn-accent" th:href="@{/admin/schemes/new}">
+                <i class="bi bi-plus-lg me-1"></i>Add scheme
+            </a>
+        </div>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="card-schemo p-3">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr class="text-muted small">
+                        <th>Code</th><th>Scheme</th><th>Category</th><th>Type</th>
+                        <th>Rules</th><th>Status</th><th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${schemes}">
+                        <td class="fw-semibold" th:text="${s.code}">PM-KISAN</td>
+                        <td>
+                            <a class="fw-semibold text-decoration-none"
+                               th:href="@{'/admin/schemes/' + ${s.id} + '/edit'}" th:text="${s.name}">Name</a>
+                            <div class="text-muted small" th:text="${s.department}">Dept</div>
+                        </td>
+                        <td><span class="badge badge-status badge-eligible" th:text="${s.category}">AGRI</span></td>
+                        <td th:text="${s.schemeType}">CENTRAL</td>
+                        <td th:text="${#lists.size(s.eligibilityRules)}">2</td>
+                        <td>
+                            <span class="badge badge-status" th:classappend="${s.verified} ? badge-eligible"
+                                  th:text="${s.verified} ? 'Verified' : 'Unverified'">Unverified</span>
+                            <span class="badge badge-status" th:if="${!s.active}" style="background:#FEE2E2;color:#B91C1C">Inactive</span>
+                        </td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-schemo" th:href="@{'/admin/schemes/' + ${s.id} + '/edit'}">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            <button class="btn btn-sm btn-outline-schemo text-danger"
+                                    th:attr="data-delete=${s.id}, data-name=${s.name}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: spinner}"></div>
+
+<script>
+document.querySelectorAll("[data-delete]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+        if (!confirm("Delete scheme \u201C" + btn.dataset.name + "\u201D? This cannot be undone.")) return;
+        try {
+            await schemoFetch("/api/admin/schemes/" + btn.dataset.delete, { method: "DELETE" });
+            location.reload();
+        } catch (e) {
+            alert(e.message);
+        }
+    });
+});
+</script>
+</body>
+</html>

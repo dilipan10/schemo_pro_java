@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Saved schemes')}"></head>
+<body>
+<div class="dashboard-shell">
+
+    <aside class="sidebar">
+        <div class="d-flex align-items-center gap-2 text-white px-2 py-3">
+            <span class="brand-mark">S</span>
+            <span class="fw-bold">Schemo</span>
+            <button class="btn btn-sm btn-light ms-auto d-lg-none" data-sidebar-close aria-label="Close">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" th:href="@{/dashboard}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a class="nav-link" th:href="@{/recommendations}"><i class="bi bi-stars"></i> Recommendations</a>
+            <a class="nav-link active" th:href="@{/saved-schemes}"><i class="bi bi-bookmark-check"></i> Saved schemes</a>
+            <a class="nav-link" th:href="@{/assistant}"><i class="bi bi-chat-dots"></i> AI assistant</a>
+            <a class="nav-link" th:href="@{/profile}"><i class="bi bi-person-gear"></i> My profile</a>
+        </nav>
+        <div class="mt-auto px-2 pt-3 d-flex gap-2">
+            <button class="btn btn-sm btn-outline-light flex-fill" data-theme-toggle>
+                <span class="theme-icon">🌙</span> Theme
+            </button>
+            <form th:action="@{/logout}" method="post" class="flex-fill">
+                <button class="btn btn-sm btn-light w-100" type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
+            </form>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop"></div>
+
+    <div class="main-content">
+        <button class="btn btn-outline-schemo d-lg-none mb-3" data-sidebar-toggle>
+            <i class="bi bi-list"></i> Menu
+        </button>
+
+        <h3 class="mb-1">Saved schemes</h3>
+        <p class="text-muted mb-4">Your private bookmark list.</p>
+
+        <div id="savedContainer" class="row g-3">
+            <div class="col-12 text-muted" id="emptyMsg" style="display:none">
+                Nothing saved yet. Save schemes from your
+                <a th:href="@{/recommendations}">recommendations</a>.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+
+<script>
+(function () {
+    async function load() {
+        const container = document.getElementById("savedContainer");
+        const empty = document.getElementById("emptyMsg");
+        try {
+            const list = await schemoFetch("/api/saved-schemes");
+            if (!list.length) { empty.style.display = ""; return; }
+            container.innerHTML = list.map(s => `
+                <div class="col-md-6 col-xl-4">
+                    <div class="card-schemo h-100 p-4 d-flex flex-column">
+                        <span class="badge badge-status badge-eligible align-self-start mb-2">${s.category}</span>
+                        <h6 class="fw-bold">${s.schemeName}</h6>
+                        <div class="text-muted small mb-3">Saved ${new Date(s.savedAt).toLocaleDateString()}</div>
+                        <div class="d-flex gap-2 mt-auto">
+                            <a class="btn btn-sm btn-schemo flex-fill" href="/schemes/${s.schemeId}">
+                                <i class="bi bi-info-circle me-1"></i>Open details
+                            </a>
+                            <button class="btn btn-sm btn-outline-schemo text-danger remove-btn" data-id="${s.id}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>`).join("");
+        } catch (e) {
+            container.innerHTML = `<div class="alert alert-danger">${e.message}</div>`;
+        }
+    }
+
+    document.addEventListener("click", async e => {
+        const btn = e.target.closest(".remove-btn");
+        if (!btn) return;
+        try {
+            await schemoFetch("/api/saved-schemes/" + btn.dataset.id, { method: "DELETE" });
+            load();
+        } catch (err) { alert(err.message); }
+    });
+
+    load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="_csrf" th:if="${_csrf}" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:if="${_csrf}" th:content="${_csrf.headerName}"/>
+    <title th:text="${title} + ' · Schemo'">Schemo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+    <link th:href="@{/css/style.css}" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- Public navbar -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg schemo-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+            <span class="brand-mark">S</span>
+            <span class="fw-bold">Schemo</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMain">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                <li class="nav-item"><a class="nav-link" href="#how-it-works">How it works</a></li>
+                <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
+                <li class="nav-item ms-lg-2">
+                    <button class="btn btn-outline-schemo btn-sm" data-theme-toggle title="Toggle theme">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </li>
+                <li class="nav-item ms-lg-1">
+                    <a class="nav-link" th:href="@{/login}">Login</a>
+                </li>
+                <li class="nav-item ms-lg-1">
+                    <a class="btn btn-accent btn-sm" th:href="@{/register}">Get Started</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Footer -->
+<footer th:fragment="footer" class="schemo-footer mt-auto">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="brand-mark">S</span>
+                    <span class="fw-bold fs-5" style="color:#fff">Schemo</span>
+                </div>
+                <p class="small mb-0">Making government welfare schemes easier to discover and understand
+                    through one intelligent platform.</p>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6>Product</h6>
+                <ul class="list-unstyled small">
+                    <li><a class="text-decoration-none" style="color:rgba(255,255,255,.75)" href="#how-it-works">How it works</a></li>
+                    <li><a class="text-decoration-none" style="color:rgba(255,255,255,.75)" href="#features">Features</a></li>
+                    <li><a class="text-decoration-none" style="color:rgba(255,255,255,.75)" href="#faq">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-3">
+                <h6>Scheme Categories</h6>
+                <ul class="list-unstyled small">
+                    <li style="color:rgba(255,255,255,.75)">Education · Agriculture</li>
+                    <li style="color:rgba(255,255,255,.75)">Healthcare · Housing</li>
+                    <li style="color:rgba(255,255,255,.75)">Employment · Financial Assistance</li>
+                </ul>
+            </div>
+            <div class="col-lg-3">
+                <h6>Disclaimer</h6>
+                <p class="small mb-0" style="color:rgba(255,255,255,.6)">
+                    Always confirm details on the official government portal before applying.
+                </p>
+            </div>
+        </div>
+        <hr style="border-color:rgba(255,255,255,.15)"/>
+        <p class="small mb-0" style="color:rgba(255,255,255,.6)">© 2026 Schemo. For educational demonstration.</p>
+    </div>
+</footer>
+
+<!-- Global loading overlay -->
+<div th:fragment="spinner" class="spinner-overlay">
+    <div class="text-center">
+        <div class="spinner-border text-light" role="status" style="width:3rem;height:3rem"></div>
+        <p class="text-light mt-3 mb-0 fw-semibold">Working on it…</p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

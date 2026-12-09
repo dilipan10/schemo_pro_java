@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('AI assistant')}"></head>
+<body>
+<div class="dashboard-shell">
+
+    <aside class="sidebar">
+        <div class="d-flex align-items-center gap-2 text-white px-2 py-3">
+            <span class="brand-mark">S</span>
+            <span class="fw-bold">Schemo</span>
+            <button class="btn btn-sm btn-light ms-auto d-lg-none" data-sidebar-close aria-label="Close">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" th:href="@{/dashboard}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a class="nav-link" th:href="@{/recommendations}"><i class="bi bi-stars"></i> Recommendations</a>
+            <a class="nav-link" th:href="@{/saved-schemes}"><i class="bi bi-bookmark-check"></i> Saved schemes</a>
+            <a class="nav-link active" th:href="@{/assistant}"><i class="bi bi-chat-dots"></i> AI assistant</a>
+            <a class="nav-link" th:href="@{/profile}"><i class="bi bi-person-gear"></i> My profile</a>
+        </nav>
+        <div class="mt-auto px-2 pt-3 d-flex gap-2">
+            <button class="btn btn-sm btn-outline-light flex-fill" data-theme-toggle>
+                <span class="theme-icon">🌙</span> Theme
+            </button>
+            <form th:action="@{/logout}" method="post" class="flex-fill">
+                <button class="btn btn-sm btn-light w-100" type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
+            </form>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop"></div>
+
+    <div class="main-content d-flex flex-column" style="min-height:100vh">
+        <button class="btn btn-outline-schemo d-lg-none mb-3 align-self-start" data-sidebar-toggle>
+            <i class="bi bi-list"></i> Menu
+        </button>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h3 class="mb-1">AI Assistant</h3>
+                <p class="text-muted mb-0">Ask anything about the schemes in your results.</p>
+            </div>
+            <span class="badge badge-status" th:classappend="${aiConfigured} ? badge-eligible : badge-warn"
+                  th:text="${aiConfigured} ? 'Gemini connected' : 'AI not configured — fallback mode'">
+            </span>
+        </div>
+
+        <div class="card-schemo p-4 d-flex flex-column flex-grow-1" id="chatCard">
+            <div id="chatLog" class="d-flex flex-column gap-3 mb-3" style="max-height:55vh;overflow-y:auto">
+                <div class="text-muted small text-center py-4" id="chatEmpty">
+                    Ask for example:<br/>
+                    “Explain PM-KISAN in simple words” ·
+                    “What documents do I need for the NSP scholarship?” ·
+                    “How do I apply for PM Mudra?”
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-auto">
+                <input class="form-control" id="chatInput" maxlength="1000"
+                       placeholder="Type your question…" autocomplete="off"/>
+                <button class="btn btn-accent px-4" id="sendBtn">
+                    <i class="bi bi-send"></i>
+                </button>
+            </div>
+            <p class="text-muted small mt-2 mb-0">
+                The assistant explains schemes. Eligibility decisions always come from the rule engine.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+
+<script>
+(function () {
+    const log = document.getElementById("chatLog");
+    const input = document.getElementById("chatInput");
+    const send = document.getElementById("sendBtn");
+    const empty = document.getElementById("chatEmpty");
+
+    function bubble(role, text) {
+        empty.style.display = "none";
+        const div = document.createElement("div");
+        div.className = role === "user"
+            ? "align-self-end bg-success-subtle border rounded-3 px-3 py-2 small" 
+            : "align-self-start border rounded-3 px-3 py-2 small";
+        div.style.maxWidth = "80%";
+        div.style.whiteSpace = "pre-wrap";
+        div.textContent = text;
+        log.appendChild(div);
+        log.scrollTop = log.scrollHeight;
+        return div;
+    }
+
+    async function sendQuestion() {
+        const q = input.value.trim();
+        if (!q) return;
+        input.value = "";
+        bubble("user", q);
+        const typing = bubble("assistant", "…");
+        try {
+            const res = await schemoFetch("/api/ai/chat", {
+                method: "POST",
+                body: JSON.stringify({ question: q })
+            });
+            typing.textContent = res.answer;
+        } catch (e) {
+            typing.textContent = e.message || "Something went wrong.";
+        }
+        log.scrollTop = log.scrollHeight;
+    }
+
+    send.addEventListener("click", sendQuestion);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sendQuestion(); } });
+
+    // Load recent history
+    (async function loadHistory() {
+        try {
+            const history = await schemoFetch("/api/ai/history");
+            history.reverse().forEach(h => {
+                bubble("user", h.question);
+                bubble("assistant", h.answer);
+            });
+        } catch (e) { /* history optional */ }
+    })();
+})();
+</script>
+</body>
+</html>

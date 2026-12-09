@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 fade-in">
+                <span class="hero-badge mb-3">AI-assisted scheme discovery for every citizen</span>
+                <h1 class="mb-3">Find Government Schemes You Are Eligible For.</h1>
+                <p class="lead mb-4">
+                    Schemo matches your age, income, occupation, education and location against
+                    real eligibility rules, then explains every scheme in simple language —
+                    so nothing you are entitled to stays hidden.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-accent btn-lg" th:href="@{/register}">
+                        Get Started <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                    <a class="btn btn-outline-schemo btn-lg text-white border-light" href="#how-it-works">
+                        How it works
+                    </a>
+                </div>
+                <div class="d-flex gap-4 mt-4 text-white-50 small">
+                    <div><i class="bi bi-shield-check me-1"></i>Rule-based engine</div>
+                    <div><i class="bi bi-people me-1"></i>6+ eligibility parameters</div>
+                    <div><i class="bi bi-filetype-csv me-1"></i>CSV / JSON export</div>
+                </div>
+            </div>
+            <div class="col-lg-6 fade-in">
+                <div class="card-schemo p-4 bg-white">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="icon-bubble"><i class="bi bi-person-check"></i></span>
+                        <div>
+                            <div class="fw-semibold">Your profile</div>
+                            <div class="text-muted small">Answer once, match instantly</div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between border rounded-3 p-2 small"><span>Age</span><span class="fw-semibold">28</span></div>
+                        <div class="d-flex justify-content-between border rounded-3 p-2 small"><span>Occupation</span><span class="fw-semibold">Farmer</span></div>
+                        <div class="d-flex justify-content-between border rounded-3 p-2 small"><span>State</span><span class="fw-semibold">Maharashtra</span></div>
+                        <div class="d-flex justify-content-between border rounded-3 p-2 small"><span>Income</span><span class="fw-semibold">₹1,20,000 / yr</span></div>
+                    </div>
+                    <div class="mt-3 d-flex flex-column gap-2">
+                        <div class="d-flex align-items-center justify-content-between p-2 rounded-3" style="background:var(--green-100)">
+                            <span class="fw-semibold small" style="color:var(--green-600)">PM-KISAN</span>
+                            <span class="badge badge-status badge-eligible small">ELIGIBLE</span>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between p-2 rounded-3" style="background:var(--surface-2)">
+                            <span class="fw-semibold small">NSP Scholarship</span>
+                            <span class="badge badge-status small" style="background:#FEF3C7;color:#B45309">NEEDS INFO</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how-it-works" class="section-pad">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2>How Schemo Works</h2>
+            <p class="text-muted">Three steps between you and the schemes you qualify for.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4 fade-in">
+                <div class="card-schemo h-100 p-4">
+                    <span class="icon-bubble mb-3"><i class="bi bi-1-circle"></i></span>
+                    <h5>Create your profile</h5>
+                    <p class="text-muted mb-0">Enter your age, income, occupation, education, state and a few optional details in a guided multi-step form.</p>
+                </div>
+            </div>
+            <div class="col-md-4 fade-in">
+                <div class="card-schemo h-100 p-4">
+                    <span class="icon-bubble mb-3"><i class="bi bi-2-circle"></i></span>
+                    <h5>Get matched instantly</h5>
+                    <p class="text-muted mb-0">Our Java rule engine checks every scheme's eligibility conditions and shows exactly why you qualify — or what is missing.</p>
+                </div>
+            </div>
+            <div class="col-md-4 fade-in">
+                <div class="card-schemo h-100 p-4">
+                    <span class="icon-bubble mb-3"><i class="bi bi-3-circle"></i></span>
+                    <h5>Understand and apply</h5>
+                    <p class="text-muted mb-0">The AI assistant explains benefits, documents and procedures in plain English, and links you to the official portal.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section id="features" class="section-pad" style="background:var(--surface)">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2>Platform Features</h2>
+            <p class="text-muted">Everything you need to discover, understand and keep track of welfare schemes.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4 fade-in">
+                <div class="card-schemo h-100 p-4">
+                    <span class="icon-bubble mb-3"><i class="bi bi-diagram-3"></i></span>
+                    <h6>Rule-based eligibility engine</h6>
+                    <p class="text-muted mb-0">Deterministic Java evaluation across age, income, gender, state, occupation, education, category and disability.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 fade-in">
+                <div class="card-schemo h-100 p-4">
+                    <span class="icon-bubble mb-3"><i class="bi bi-chat-dots"></i></span>
+                    <h6>AI scheme explainer</h6>
+                    <p class="text-muted mb-0">Gemini AI answers your questions about benefits, documents and application steps in simple language.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 fade-in">
+                <div class="card-schemo h-100 p-4">
+                    <span class="icon-bubble mb-3"><i class="bi bi-bookmark-check"></i></span>
+                    <h6>Saved schemes</h6>
+                    <p class="text-muted mb-0">Bookmark the schemes that matter to you; your list stays private to your account.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 fade-in">
+                <div class="card-schemo h-100 p-4">
+                    <span class="icon-bubble mb-3"><i class="bi bi-funnel"></i></span>
+                    <h6>Category filters</h6>
+                    <p class="text-muted mb-0">Education, agriculture, employment, healthcare, women &amp; child welfare, housing, financial assistance and more.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 fade-in">
+                <div class="card-schemo h-100 p-4">
+                    <span class="icon-bubble mb-3"><i class="bi bi-download"></i></span>
+                    <h6>Data export</h6>
+                    <p class="text-muted mb-0">Download your recommendation results as CSV or JSON in one click.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 fade-in">
+                <div class="card-schemo h-100 p-4">
+                    <span class="icon-bubble mb-3"><i class="bi bi-shield-lock"></i></span>
+                    <h6>Secure by design</h6>
+                    <p class="text-muted mb-0">BCrypt password hashing, session protection and CSRF-safe forms built in.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ BENEFITS ============ -->
+<section class="section-pad">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <h2 class="mb-3">Why citizens use Schemo</h2>
+                <ul class="list-unstyled d-flex flex-column gap-3">
+                    <li class="d-flex gap-3"><i class="bi bi-check-circle-fill" style="color:var(--green-600)"></i>
+                        <div><strong>No missed benefits.</strong> Most entitled families never apply simply because they never hear about a scheme.</div></li>
+                    <li class="d-flex gap-3"><i class="bi bi-check-circle-fill" style="color:var(--green-600)"></i>
+                        <div><strong>Transparent decisions.</strong> Every result comes with the reasons behind it, straight from the eligibility rules.</div></li>
+                    <li class="d-flex gap-3"><i class="bi bi-check-circle-fill" style="color:var(--green-600)"></i>
+                        <div><strong>Plain-language guidance.</strong> Jargon-free explanations of documents and procedures before you visit a portal or office.</div></li>
+                    <li class="d-flex gap-3"><i class="bi bi-check-circle-fill" style="color:var(--green-600)"></i>
+                        <div><strong>One profile, many schemes.</strong> Fill your details once and re-check eligibility any time your situation changes.</div></li>
+                </ul>
+            </div>
+            <div class="col-lg-6">
+                <div class="card-schemo p-4">
+                    <h6 class="text-muted mb-3">Schemes already in the catalogue</h6>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center"><span class="fw-semibold">PM-KISAN</span><span class="badge badge-status badge-eligible">Agriculture</span></div>
+                        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center"><span class="fw-semibold">Ayushman Bharat PM-JAY</span><span class="badge badge-status badge-eligible">Healthcare</span></div>
+                        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center"><span class="fw-semibold">NSP Scholarships</span><span class="badge badge-status badge-eligible">Education</span></div>
+                        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center"><span class="fw-semibold">PM Awas Yojana</span><span class="badge badge-status badge-eligible">Housing</span></div>
+                        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center"><span class="fw-semibold">PM Mudra Yojana</span><span class="badge badge-status badge-eligible">Employment</span></div>
+                        <div class="border rounded-3 p-3 d-flex justify-content-between align-items-center"><span class="fw-semibold">Sukanya Samriddhi</span><span class="badge badge-status badge-eligible">Women Welfare</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="section-pad" style="background:var(--surface)">
+    <div class="container">
+        <div class="text-center mb-5"><h2>Frequently Asked Questions</h2></div>
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="accordion" id="faqAccordion">
+                    <div class="accordion-item faq-item">
+                        <h2 class="accordion-header"><button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#faq1">Is Schemo a government website?</button></h2>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">No. Schemo is an independent discovery platform. It links you to official portals for every application.</div>
+                        </div>
+                    </div>
+                    <div class="accordion-item faq-item">
+                        <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faq2">How does eligibility checking work?</button></h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">A deterministic Java rule engine compares your profile with each scheme's stored eligibility conditions. Missing details are flagged, not treated as rejection.</div>
+                        </div>
+                    </div>
+                    <div class="accordion-item faq-item">
+                        <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faq3">What does the AI assistant do?</button></h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">It explains schemes, documents and procedures in simple language. It never decides your eligibility — that is always the rule engine.</div>
+                        </div>
+                    </div>
+                    <div class="accordion-item faq-item">
+                        <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#faq4">Is my data private?</button></h2>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-muted">Your profile and saved schemes are tied to your account and never shared. You can request deletion at any time.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: spinner}"></div>
+</body>
+</html>

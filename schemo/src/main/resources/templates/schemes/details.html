@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Scheme details')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="flex-grow-1 section-pad">
+    <div class="container">
+        <a class="btn btn-outline-schemo btn-sm mb-4" th:href="@{/recommendations}">
+            <i class="bi bi-arrow-left me-1"></i>Back to recommendations
+        </a>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card-schemo p-4 p-md-5 fade-in">
+                    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                        <span class="badge badge-status badge-eligible"
+                              th:text="${T(com.schemo.util.Categories).label(scheme.category)}">Agriculture</span>
+                        <span class="badge badge-status" style="background:var(--surface-2);color:var(--text-muted)"
+                              th:text="${scheme.schemeType}">CENTRAL</span>
+                        <span class="badge badge-status" th:if="${scheme.verified}"
+                              style="background:#DBEAFE;color:#1D4ED8">Verified</span>
+                    </div>
+                    <h3 th:text="${scheme.name}">Scheme name</h3>
+                    <p class="text-muted small"
+                       th:text="${scheme.department} + ' · Last verified: ' + (${scheme.lastVerifiedDate} ?: 'pending')">
+                        Department</p>
+                    <p th:text="${scheme.description}">Description</p>
+
+                    <h6 class="mt-4"><i class="bi bi-gift me-2"></i>Benefits</h6>
+                    <p th:text="${scheme.benefits}">Benefits</p>
+
+                    <h6 class="mt-4"><i class="bi bi-file-earmark-text me-2"></i>Required documents</h6>
+                    <p th:text="${scheme.requiredDocuments}">Documents</p>
+
+                    <h6 class="mt-4"><i class="bi bi-list-check me-2"></i>Application procedure</h6>
+                    <p th:text="${scheme.applicationProcedure}">Procedure</p>
+
+                    <h6 class="mt-4"><i class="bi bi-info-circle me-2"></i>Source</h6>
+                    <p class="mb-1" th:text="${scheme.infoSource}">Source</p>
+                    <a th:if="${scheme.officialUrl}" class="btn btn-schemo btn-sm" th:href="${scheme.officialUrl}" target="_blank" rel="noopener">
+                        Open official portal <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card-schemo p-4 fade-in mb-3">
+                    <h6 class="mb-3"><i class="bi bi-funnel me-2"></i>Eligibility conditions</h6>
+                    <div class="d-flex flex-column gap-2">
+                        <div th:each="r : ${rules}" class="border rounded-3 p-2 small">
+                            <span class="fw-semibold" th:text="${r.param}">PARAM</span>
+                            <span class="text-muted" th:text="' ' + ${r.operator} + ' ' + ${r.value}"></span>
+                            <div class="text-muted" th:if="${r.description}" th:text="${r.description}">Why</div>
+                        </div>
+                        <div th:if="${#lists.isEmpty(rules)}" class="text-muted small">No specific rules recorded — general eligibility applies.</div>
+                    </div>
+                </div>
+
+                <div class="card-schemo p-4 d-grid gap-2 fade-in">
+                    <a class="btn btn-outline-schemo" th:href="@{/assistant}">
+                        <i class="bi bi-chat-dots me-1"></i>Ask the AI assistant about this scheme
+                    </a>
+                    <button class="btn btn-accent" id="saveBtn" th:attr="data-scheme=${scheme.id}" th:disabled="${saved}">
+                        <i class="bi bi-bookmark-plus me-1"></i>
+                        <span th:text="${saved} ? 'Saved to your list' : 'Save this scheme'">Save</span>
+                    </button>
+                    <a class="btn btn-outline-schemo" th:href="@{'/api/export/csv'}">
+                        <i class="bi bi-filetype-csv me-1"></i>Export my results (CSV)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: spinner}"></div>
+
+<script th:inline="javascript">
+(function () {
+    const btn = document.getElementById("saveBtn");
+    if (!btn || btn.disabled) return;
+    btn.addEventListener("click", async () => {
+        try {
+            await schemoFetch("/api/saved-schemes", {
+                method: "POST",
+                body: JSON.stringify({ schemeId: Number(btn.dataset.scheme) })
+            });
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-check2 me-1"></i>Saved to your list';
+        } catch (e) { alert(e.message); }
+    });
+})();
+</script>
+</body>
+</html>

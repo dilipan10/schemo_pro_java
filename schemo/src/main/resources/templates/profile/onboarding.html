@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Your profile')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="flex-grow-1 section-pad">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+
+                <div class="text-center mb-4 fade-in">
+                    <h3>Complete your profile</h3>
+                    <p class="text-muted">The more details you share, the more accurate your scheme matches.
+                        Optional fields can be skipped — we mark schemes as <em>needs more information</em> instead of rejecting you.</p>
+                </div>
+
+                <!-- Step indicator -->
+                <div class="d-flex justify-content-center gap-2 mb-4" id="stepIndicator">
+                    <span class="badge rounded-pill step-badge" data-step="1">1 · Personal</span>
+                    <span class="badge rounded-pill step-badge" data-step="2">2 · Location</span>
+                    <span class="badge rounded-pill step-badge" data-step="3">3 · Background</span>
+                    <span class="badge rounded-pill step-badge" data-step="4">4 · Review</span>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+                <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+                <form class="card-schemo p-4 p-md-5 fade-in" th:action="@{/profile}" method="post" id="onboardingForm" novalidate>
+
+                    <!-- ============ STEP 1: Personal ============ -->
+                    <div class="form-step" data-step="1">
+                        <h5 class="mb-4"><i class="bi bi-person me-2"></i>Personal details</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="fullName">Full name *</label>
+                                <input class="form-control" id="fullName" name="fullName" type="text" required minlength="3"
+                                       th:value="${profile?.fullName}"/>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="age">Age *</label>
+                                <input class="form-control" id="age" name="age" type="number" min="0" max="120" required
+                                       th:value="${profile?.age}"/>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="gender">Gender</label>
+                                <select class="form-select" id="gender" name="gender" th:value="${profile?.gender}">
+                                    <option value="">Select…</option>
+                                    <option value="MALE" th:selected="${profile?.gender == 'MALE'}">Male</option>
+                                    <option value="FEMALE" th:selected="${profile?.gender == 'FEMALE'}">Female</option>
+                                    <option value="OTHER" th:selected="${profile?.gender == 'OTHER'}">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============ STEP 2: Location ============ -->
+                    <div class="form-step d-none" data-step="2">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>Location</h5>
+                            <button type="button" class="btn btn-outline-schemo btn-sm" id="geoBtn"
+                                    title="Uses your browser location with your permission">
+                                <i class="bi bi-crosshair me-1"></i>Detect state
+                            </button>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="state">State</label>
+                                <select class="form-select" id="state" name="state" th:attr="data-current=${profile?.state}">
+                                    <option value="">Select state…</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="district">District</label>
+                                <input class="form-control" id="district" name="district" type="text"
+                                       th:value="${profile?.district}" placeholder="e.g. Pune"/>
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-3 mb-0" id="geoMsg">Location detection is optional and only fills the State field. Nothing is stored without your consent.</p>
+                    </div>
+
+                    <!-- ============ STEP 3: Background ============ -->
+                    <div class="form-step d-none" data-step="3">
+                        <h5 class="mb-4"><i class="bi bi-briefcase me-2"></i>Socio-economic background</h5>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label" for="income">Annual family income (₹)</label>
+                                <input class="form-control" id="income" name="annualFamilyIncome" type="number" min="0"
+                                       th:value="${profile?.annualFamilyIncome}" placeholder="e.g. 150000"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="occupation">Occupation</label>
+                                <select class="form-select" id="occupation" name="occupation">
+                                    <option value="">Select…</option>
+                                    <option value="Farmer">Farmer</option>
+                                    <option value="Farm Labourer">Farm Labourer</option>
+                                    <option value="Daily Wage Worker">Daily Wage Worker</option>
+                                    <option value="Student">Student</option>
+                                    <option value="Homemaker">Homemaker</option>
+                                    <option value="Small Business Owner">Small Business Owner</option>
+                                    <option value="Salaried - Private">Salaried - Private</option>
+                                    <option value="Salaried - Government">Salaried - Government</option>
+                                    <option value="Self-Employed Professional">Self-Employed Professional</option>
+                                    <option value="Unemployed">Unemployed</option>
+                                    <option value="Retired">Retired</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="education">Education qualification</label>
+                                <select class="form-select" id="education" name="educationQualification">
+                                    <option value="">Select…</option>
+                                    <option value="No formal education">No formal education</option>
+                                    <option value="Below Class 5">Below Class 5</option>
+                                    <option value="Class 5">Class 5</option>
+                                    <option value="Class 8">Class 8</option>
+                                    <option value="Class 10">Class 10</option>
+                                    <option value="Class 12">Class 12</option>
+                                    <option value="Diploma">Diploma</option>
+                                    <option value="ITI">ITI</option>
+                                    <option value="Graduate">Graduate</option>
+                                    <option value="Post Graduate">Post Graduate</option>
+                                    <option value="Doctorate">Doctorate</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="employment">Employment status</label>
+                                <select class="form-select" id="employment" name="employmentStatus">
+                                    <option value="">Select…</option>
+                                    <option value="Employed">Employed</option>
+                                    <option value="Self-Employed">Self-Employed</option>
+                                    <option value="Unemployed">Unemployed</option>
+                                    <option value="Student">Student</option>
+                                    <option value="Retired">Retired</option>
+                                    <option value="Unable to work">Unable to work</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="category">Social category (optional)</label>
+                                <select class="form-select" id="category" name="socialCategory">
+                                    <option value="">Prefer not to say</option>
+                                    <option value="GEN">General</option>
+                                    <option value="OBC">OBC</option>
+                                    <option value="SC">SC</option>
+                                    <option value="ST">ST</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label d-block">Disability status (optional)</label>
+                                <div class="d-flex gap-3 mt-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="hasDisability" id="disYes" value="true"
+                                               th:checked="${profile?.hasDisability == true}"/>
+                                        <label class="form-check-label" for="disYes">Yes</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="hasDisability" id="disNo" value="false"
+                                               th:checked="${profile?.hasDisability == false}"/>
+                                        <label class="form-check-label" for="disNo">No</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 d-none" id="disDetailsWrap">
+                                <label class="form-label" for="disDetails">Disability details (helps match specific schemes)</label>
+                                <input class="form-control" id="disDetails" name="disabilityDetails" type="text" maxlength="200"
+                                       th:value="${profile?.disabilityDetails}" placeholder="e.g. Visual impairment"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ============ STEP 4: Review ============ -->
+                    <div class="form-step d-none" data-step="4">
+                        <h5 class="mb-3"><i class="bi bi-clipboard-check me-2"></i>Review your details</h5>
+                        <div class="border rounded-3 p-3 bg-light" id="reviewList" style="--bs-bg-opacity:.5"></div>
+                        <div class="form-text">Submitting saves everything to your Schemo account over an encrypted session.</div>
+                    </div>
+
+                    <!-- ============ Navigation ============ -->
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                        <button type="button" class="btn btn-outline-schemo" id="prevBtn" disabled>
+                            <i class="bi bi-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-accent" id="nextBtn">
+                            Continue <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                        <button type="submit" class="btn btn-accent d-none" id="saveBtn">
+                            <i class="bi bi-check2-circle me-1"></i>Save profile
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Profile completion -->
+                <div class="card-schemo p-3 mt-3 d-flex align-items-center gap-3">
+                    <span class="icon-bubble"><i class="bi bi-person-check"></i></span>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-semibold">Profile completion</span>
+                            <span th:text="${completion} + '%'">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" th:style="'width:' + ${completion} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: spinner}"></div>
+
+<script th:src="@{/js/onboarding.js}"></script>
+</body>
+</html>

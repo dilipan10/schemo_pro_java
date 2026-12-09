@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Scheme form')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="flex-grow-1 section-pad">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-10">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                    <div>
+                        <h3 class="mb-1" th:text="${isNew} ? 'Add new scheme' : 'Edit scheme'">Add scheme</h3>
+                        <p class="text-muted mb-0">Only publish details verified against the official source.</p>
+                    </div>
+                    <a class="btn btn-outline-schemo" th:href="@{/admin/schemes}"><i class="bi bi-arrow-left me-1"></i>Back to list</a>
+                </div>
+
+                <form class="card-schemo p-4 p-md-5" id="schemeForm" novalidate>
+                    <h5 class="mb-4"><i class="bi bi-card-text me-2"></i>Basic information</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="code">Code * (e.g. PM-KISAN)</label>
+                            <input class="form-control" id="code" required
+                                   th:value="${scheme?.code}" placeholder="PM-KISAN"/>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label" for="name">Scheme name *</label>
+                            <input class="form-control" id="name" required maxlength="200"
+                                   th:value="${scheme?.name}"/>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="description">Description *</label>
+                            <textarea class="form-control" id="description" rows="3" required
+                                      th:text="${scheme?.description}"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="department">Government department</label>
+                            <input class="form-control" id="department" maxlength="150"
+                                   th:value="${scheme?.department}"/>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="category">Category *</label>
+                            <select class="form-select" id="category" required>
+                                <option value="">Select…</option>
+                                <option th:each="c : ${T(com.schemo.util.Categories).ALL()}"
+                                        th:value="${c}" th:text="${T(com.schemo.util.Categories).label(c)}"
+                                        th:selected="${scheme?.category == c}">EDUCATION</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="schemeType">Type *</label>
+                            <select class="form-select" id="schemeType" required>
+                                <option value="">Select…</option>
+                                <option value="CENTRAL" th:selected="${scheme?.schemeType == 'CENTRAL'}">Central</option>
+                                <option value="STATE" th:selected="${scheme?.schemeType == 'STATE'}">State</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-4 mt-4"><i class="bi bi-gift me-2"></i>Benefits, documents, procedure</h5>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="benefits">Benefits</label>
+                            <textarea class="form-control" id="benefits" rows="2"
+                                      th:text="${scheme?.benefits}"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="requiredDocuments">Required documents</label>
+                            <textarea class="form-control" id="requiredDocuments" rows="2"
+                                      th:text="${scheme?.requiredDocuments}"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="applicationProcedure">Application procedure</label>
+                            <textarea class="form-control" id="applicationProcedure" rows="2"
+                                      th:text="${scheme?.applicationProcedure}"></textarea>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-4 mt-4"><i class="bi bi-link-45deg me-2"></i>Source and verification</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="officialUrl">Official application URL</label>
+                            <input class="form-control" id="officialUrl" type="url" maxlength="500"
+                                   th:value="${scheme?.officialUrl}" placeholder="https://…"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="infoSource">Information source</label>
+                            <input class="form-control" id="infoSource" maxlength="300"
+                                   th:value="${scheme?.infoSource}"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="lastVerifiedDate">Last verified date</label>
+                            <input class="form-control" id="lastVerifiedDate" type="date"
+                                   th:value="${scheme?.lastVerifiedDate}"/>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="verified"
+                                       th:checked="${scheme?.verified}">
+                                <label class="form-check-label" for="verified">Verified against official source</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="active"
+                                       th:checked="${scheme?.active == null || scheme.active}">
+                                <label class="form-check-label" for="active">Active (visible to users)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-3 mt-4"><i class="bi bi-list-check me-2"></i>Eligibility rules</h5>
+                    <p class="text-muted small">Declarative conditions evaluated by the Java rule engine. Multiple values: pipe-separated (e.g. <code>Farmer|Farm Labourer</code>).</p>
+                    <div id="rulesContainer" class="d-flex flex-column gap-2"></div>
+                    <button type="button" class="btn btn-outline-schemo btn-sm mt-2" id="addRule">
+                        <i class="bi bi-plus-lg me-1"></i>Add rule
+                    </button>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a class="btn btn-outline-schemo" th:href="@{/admin/schemes}">Cancel</a>
+                        <button type="submit" class="btn btn-accent" id="saveBtn">
+                            <i class="bi bi-check2-circle me-1"></i>Save scheme
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: spinner}"></div>
+
+<script th:inline="javascript">
+(function () {
+    const schemeId = /*[[${scheme?.id}]]*/ null;
+    const existingRules = /*[[${isNew} ? null : ${scheme.eligibilityRules}]]*/ null;
+
+    const PARAMS = ["AGE_MIN", "AGE_MAX", "INCOME_MAX", "GENDER", "STATE", "OCCUPATION",
+                     "EDUCATION", "EMPLOYMENT", "SOCIAL_CATEGORY", "DISABILITY"];
+    const OPS = ["EQ", "NEQ", "IN", "NOT_IN", "GTE", "LTE", "BETWEEN"];
+
+    const container = document.getElementById("rulesContainer");
+
+    function ruleRow(rule) {
+        rule = rule || {};
+        const div = document.createElement("div");
+        div.className = "row g-2 align-items-center border rounded-3 p-2";
+        div.innerHTML = `
+            <div class="col-md-3">
+                <select class="form-select form-select-sm rule-param">
+                    <option value="">Param…</option>
+                    ${PARAMS.map(p => `<option value="${p}" ${p === rule.param ? "selected" : ""}>${p}</option>`).join("")}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm rule-op">
+                    <option value="">Op…</option>
+                    ${OPS.map(o => `<option value="${o}" ${o === rule.operator ? "selected" : ""}>${o}</option>`).join("")}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input class="form-control form-control-sm rule-value" placeholder="Value (pipe-separated for IN/BETWEEN)" value="${rule.value || ""}"/>
+            </div>
+            <div class="col-md-2">
+                <input class="form-control form-control-sm rule-desc" placeholder="Reason shown to user" value="${(rule.description || "").replace(/"/g, "&quot;")}"/>
+            </div>
+            <div class="col-md-1 text-end">
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.row').remove()">×</button>
+            </div>`;
+        container.appendChild(div);
+    }
+
+    (existingRules || []).forEach(r => ruleRow({ param: r.param, operator: r.operator, value: r.value, description: r.description }));
+    document.getElementById("addRule").addEventListener("click", () => ruleRow());
+
+    document.getElementById("schemeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const rules = Array.from(container.querySelectorAll(".row")).map(row => ({
+            param: row.querySelector(".rule-param").value,
+            operator: row.querySelector(".rule-op").value,
+            value: row.querySelector(".rule-value").value,
+            description: row.querySelector(".rule-desc").value
+        })).filter(r => r.param && r.operator && r.value);
+
+        const body = {
+            code: document.getElementById("code").value.trim().toUpperCase(),
+            name: document.getElementById("name").value.trim(),
+            description: document.getElementById("description").value.trim(),
+            department: document.getElementById("department").value.trim(),
+            category: document.getElementById("category").value,
+            schemeType: document.getElementById("schemeType").value,
+            benefits: document.getElementById("benefits").value,
+            requiredDocuments: document.getElementById("requiredDocuments").value,
+            applicationProcedure: document.getElementById("applicationProcedure").value,
+            officialUrl: document.getElementById("officialUrl").value.trim() || null,
+            infoSource: document.getElementById("infoSource").value.trim() || null,
+            lastVerifiedDate: document.getElementById("lastVerifiedDate").value || null,
+            verified: document.getElementById("verified").checked,
+            active: document.getElementById("active").checked,
+            rules: rules
+        };
+
+        if (!body.code || !body.name || !body.description || !body.category || !body.schemeType) {
+            alert("Please fill all required fields."); return;
+        }
+
+        try {
+            if (schemeId) {
+                await schemoFetch("/api/admin/schemes/" + schemeId, { method: "PUT", body: JSON.stringify(body) });
+            } else {
+                await schemoFetch("/api/admin/schemes", { method: "POST", body: JSON.stringify(body) });
+            }
+            location.href = "/admin/schemes";
+        } catch (err) {
+            alert(err.message || "Save failed.");
+        }
+    });
+})();
+</script>
+</body>
+</html>

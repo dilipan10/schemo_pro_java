@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="dashboard-shell">
+
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar">
+        <div class="d-flex align-items-center gap-2 text-white px-2 py-3">
+            <span class="brand-mark">S</span>
+            <span class="fw-bold">Schemo</span>
+            <button class="btn btn-sm btn-light ms-auto d-lg-none" data-sidebar-close aria-label="Close">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link active" th:href="@{/dashboard}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a class="nav-link" th:href="@{/recommendations}"><i class="bi bi-stars"></i> Recommendations</a>
+            <a class="nav-link" th:href="@{/saved-schemes}"><i class="bi bi-bookmark-check"></i> Saved schemes</a>
+            <a class="nav-link" th:href="@{/assistant}"><i class="bi bi-chat-dots"></i> AI assistant</a>
+            <a class="nav-link" th:href="@{/profile}"><i class="bi bi-person-gear"></i> My profile</a>
+            <a class="nav-link" th:href="@{/admin/schemes}"><i class="bi bi-sliders"></i> Scheme management</a>
+        </nav>
+        <div class="mt-auto px-2 pt-3 d-flex gap-2">
+            <button class="btn btn-sm btn-outline-light flex-fill" data-theme-toggle>
+                <span class="theme-icon">🌙</span> Theme
+            </button>
+            <!-- Logout handled by Spring Security (Phase 4) -->
+            <form th:action="@{/logout}" method="post" class="flex-fill">
+                <button class="btn btn-sm btn-light w-100" type="submit">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop"></div>
+
+    <!-- ============ Main ============ -->
+    <div class="main-content">
+        <button class="btn btn-outline-schemo d-lg-none mb-3" data-sidebar-toggle>
+            <i class="bi bi-list"></i> Menu
+        </button>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h3 class="mb-1">Welcome back<span th:if="${fullName}" th:text="', ' + ${fullName}"> 👋</span> 👋</h3>
+                <p class="text-muted mb-0">Here is your scheme eligibility snapshot.</p>
+            </div>
+            <a class="btn btn-accent" th:href="@{/profile}">
+                <i class="bi bi-lightning-charge me-1"></i> Run eligibility check
+            </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3 fade-in">
+                <div class="card-schemo stat-card p-4">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label">Schemes available</span>
+                        <span class="icon-bubble"><i class="bi bi-grid"></i></span>
+                    </div>
+                    <span class="stat-value" th:text="${totalSchemes}">0</span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3 fade-in">
+                <div class="card-schemo stat-card p-4">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label">Eligible schemes</span>
+                        <span class="icon-bubble"><i class="bi bi-check2-circle"></i></span>
+                    </div>
+                    <span class="stat-value" style="color:var(--green-600)" th:text="${eligibleCount}">0</span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3 fade-in">
+                <div class="card-schemo stat-card p-4">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label">Saved schemes</span>
+                        <span class="icon-bubble"><i class="bi bi-bookmark"></i></span>
+                    </div>
+                    <span class="stat-value" th:text="${savedCount}">0</span>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3 fade-in">
+                <div class="card-schemo stat-card p-4">
+                    <div class="d-flex justify-content-between">
+                        <span class="stat-label">Profile completion</span>
+                        <span class="icon-bubble"><i class="bi bi-person-check"></i></span>
+                    </div>
+                    <span class="stat-value" th:text="${profileCompletion} + '%'">0%</span>
+                    <div class="progress mt-2">
+                        <div class="progress-bar" role="progressbar"
+                             th:style="'width:' + ${profileCompletion} + '%'"
+                             th:aria-valuenow="${profileCompletion}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- Recent recommendations -->
+            <div class="col-lg-8">
+                <div class="card-schemo p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">Recent recommendations</h5>
+                        <a class="small fw-semibold" th:href="@{/recommendations}">View all <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    <div th:if="${#lists.isEmpty(recentRecommendations)}" class="text-muted small">
+                        No recommendations yet. Complete your profile and run the eligibility check
+                        to see the schemes matched for you.
+                    </div>
+                    <div class="d-flex flex-column gap-2">
+                        <div th:each="r : ${recentRecommendations}" class="border rounded-3 p-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold" th:text="${r.schemeName}">Scheme name</div>
+                                <div class="text-muted small" th:text="${r.reasonSummary}">Reason</div>
+                            </div>
+                            <span class="badge badge-status"
+                                  th:classappend="${r.status == 'ELIGIBLE'} ? badge-eligible"
+                                  th:text="${r.status}">ELIGIBLE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick eligibility checker placeholder -->
+            <div class="col-lg-4">
+                <div class="card-schemo p-4 h-100">
+                    <h5 class="mb-3">Quick eligibility checker</h5>
+                    <p class="text-muted small">
+                        Wondering about a specific scheme? Open it from your recommendations and the
+                        rule engine will evaluate your profile instantly.
+                    </p>
+                    <a class="btn btn-schemo w-100" th:href="@{/recommendations}">
+                        <i class="bi bi-magic me-1"></i> Check now
+                    </a>
+                    <hr/>
+                    <p class="small text-muted mb-2">Export your results</p>
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-outline-schemo w-100 btn-sm" th:href="@{/api/export/csv}"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+                        <a class="btn btn-outline-schemo w-100 btn-sm" th:href="@{/api/export/json}"><i class="bi bi-filetype-json me-1"></i>JSON</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: schemo
+
+  datasource:
+    url: ${SCHEMO_DB_URL:jdbc:mysql://localhost:3306/schemo_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${SCHEMO_DB_USER:schemo_user}
+    password: ${SCHEMO_DB_PASS:schemo_pass}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  thymeleaf:
+    cache: false
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
+  error:
+    include-message: always
+
+schemo:
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: gemini-2.5-flash
+    timeout-seconds: 30
+
+logging:
+  level:
+    com.schemo: INFO
+    org.hibernate.SQL: WARN

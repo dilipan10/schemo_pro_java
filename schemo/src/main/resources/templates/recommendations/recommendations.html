@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Recommendations')}"></head>
+<body>
+<div class="dashboard-shell">
+
+    <aside class="sidebar">
+        <div class="d-flex align-items-center gap-2 text-white px-2 py-3">
+            <span class="brand-mark">S</span>
+            <span class="fw-bold">Schemo</span>
+            <button class="btn btn-sm btn-light ms-auto d-lg-none" data-sidebar-close aria-label="Close">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" th:href="@{/dashboard}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a class="nav-link active" th:href="@{/recommendations}"><i class="bi bi-stars"></i> Recommendations</a>
+            <a class="nav-link" th:href="@{/saved-schemes}"><i class="bi bi-bookmark-check"></i> Saved schemes</a>
+            <a class="nav-link" th:href="@{/assistant}"><i class="bi bi-chat-dots"></i> AI assistant</a>
+            <a class="nav-link" th:href="@{/profile}"><i class="bi bi-person-gear"></i> My profile</a>
+        </nav>
+        <div class="mt-auto px-2 pt-3 d-flex gap-2">
+            <button class="btn btn-sm btn-outline-light flex-fill" data-theme-toggle>
+                <span class="theme-icon">🌙</span> Theme
+            </button>
+            <form th:action="@{/logout}" method="post" class="flex-fill">
+                <button class="btn btn-sm btn-light w-100" type="submit"><i class="bi bi-box-arrow-right"></i> Logout</button>
+            </form>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop"></div>
+
+    <div class="main-content">
+        <button class="btn btn-outline-schemo d-lg-none mb-3" data-sidebar-toggle>
+            <i class="bi bi-list"></i> Menu
+        </button>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h3 class="mb-1">Your recommendations</h3>
+                <p class="text-muted mb-0">Matched by the rule engine against your profile.</p>
+            </div>
+            <button class="btn btn-accent" id="refreshBtn">
+                <i class="bi bi-arrow-repeat me-1"></i> Re-run check
+            </button>
+        </div>
+
+        <!-- Category filters -->
+        <div class="d-flex flex-wrap gap-2 mb-4" id="filters">
+            <button class="btn btn-sm btn-outline-schemo filter-btn active" data-cat="">All</button>
+            <button class="btn btn-sm btn-outline-schemo filter-btn" th:each="c : ${categories}"
+                    th:attr="data-cat=${c}" th:text="${T(com.schemo.util.Categories).label(c)}">Education</button>
+        </div>
+
+        <div id="recContainer" class="row g-3">
+            <div class="col-12 text-muted" id="emptyMsg" style="display:none">
+                No recommendations yet. Press <strong>Re-run check</strong> to evaluate the schemes against your profile.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: spinner}"></div>
+
+<script th:inline="javascript">
+(function () {
+    let category = "";
+
+    function statusBadge(status) {
+        const cls = status === "ELIGIBLE" ? "badge-eligible"
+            : status === "NOT_ELIGIBLE" ? "badge-danger" : "badge-warn";
+        const label = status === "NOT_ELIGIBLE" ? "NOT ELIGIBLE"
+            : status === "NEEDS_MORE_INFORMATION" ? "NEEDS INFO" : "ELIGIBLE";
+        return `<span class="badge badge-status ${cls}">${label}</span>`;
+    }
+
+    function reasonsHtml(dto) {
+        let list = [];
+        try { list = JSON.parse(dto.reasonsJson || "{}").reasons || []; } catch (e) {}
+        if (!list.length) return "";
+        return `<ul class="small text-muted mb-2 ps-3">${list.slice(0, 4).map(r =>
+            `<li>${r.replace(/</g, "&lt;")}</li>`).join("")}</ul>`;
+    }
+
+    function card(dto) {
+        return `
+        <div class="col-md-6 col-xl-4">
+            <div class="card-schemo h-100 p-4 d-flex flex-column fade-in">
+                <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+                    <span class="badge badge-status badge-eligible small">${dto.category}</span>
+                    ${statusBadge(dto.status)}
+                </div>
+                <h6 class="fw-bold mb-1">${dto.schemeName}</h6>
+                <div class="text-muted small mb-2">${dto.department || ""} · ${dto.schemeType}</div>
+                <p class="small flex-grow-1">${dto.shortDescription || ""}</p>
+                ${dto.benefits ? `<p class="small mb-2"><i class="bi bi-gift me-1"></i>${dto.benefits.length > 110 ? dto.benefits.substring(0, 110) + "…" : dto.benefits}</p>` : ""}
+                ${reasonsHtml(dto)}
+                <div class="d-flex gap-2 mt-auto">
+                    <a class="btn btn-sm btn-schemo flex-fill" href="/schemes/${dto.schemeId}">
+                        <i class="bi bi-info-circle me-1"></i>View details
+                    </a>
+                    <button class="btn btn-sm ${dto.saved ? "btn-accent" : "btn-outline-schemo"} flex-fill save-btn"
+                            data-scheme="${dto.schemeId}" ${dto.saved ? "disabled" : ""}>
+                        ${dto.saved ? '<i class="bi bi-check2 me-1"></i>Saved' : '<i class="bi bi-bookmark-plus me-1"></i>Save'}
+                    </button>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    async function load() {
+        const container = document.getElementById("recContainer");
+        const empty = document.getElementById("emptyMsg");
+        container.innerHTML = "";
+        empty.style.display = "none";
+        try {
+            const recs = await schemoFetch("/api/recommendations?refresh=true" + (category ? "&category=" + category : ""));
+            if (!recs.length) { empty.style.display = ""; return; }
+            container.innerHTML = recs.map(card).join("");
+        } catch (e) {
+            container.innerHTML = `<div class="alert alert-danger">${e.message}</div>`;
+        }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", load);
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            category = btn.dataset.cat;
+            load();
+        });
+    });
+
+    document.addEventListener("click", async e => {
+        const btn = e.target.closest(".save-btn");
+        if (!btn || btn.disabled) return;
+        try {
+            await schemoFetch("/api/saved-schemes", {
+                method: "POST",
+                body: JSON.stringify({ schemeId: Number(btn.dataset.scheme) })
+            });
+            btn.classList.remove("btn-outline-schemo");
+            btn.classList.add("btn-accent");
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bi bi-check2 me-1"></i>Saved';
+        } catch (err) {
+            alert(err.message);
+        }
+    });
+
+    load();
+})();
+</script>
+</body>
+</html>
